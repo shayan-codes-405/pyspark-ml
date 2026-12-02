@@ -1,0 +1,83 @@
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler, StandardScaler
+from pyspark.ml.classification import NaiveBayes
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+
+# Create Spark Session
+spark = SparkSession.builder \
+    .appName("Heart Disease Prediction") \
+    .getOrCreate()
+
+# Import CSV dataset
+path = r"C:\Users\ASUS\OneDrive\Desktop\LPU ALL DATA\LPU Seventh Sem\All Subject\INT315 CLUSTER COMPUTING\Unit 6\heart_disease_dataset.csv"
+
+df = spark.read.csv(path, header=True, inferSchema=True)
+
+# Display dataset
+df.show(5)
+df.printSchema()
+
+# Remove missing values
+df = df.dropna()
+
+# Define target column
+target = "target"
+
+# Select feature columns
+feature_columns = [col for col in df.columns if col != target]
+
+# Vector Assembler
+assembler = VectorAssembler(
+    inputCols=feature_columns,
+    outputCol="features"
+)
+
+data = assembler.transform(df)
+
+# Rename target column to label
+data = data.withColumnRenamed(target, "label")
+
+# Split dataset
+train, test = data.randomSplit([0.8, 0.2], seed=42)
+
+# Standard Scaler
+scaler = StandardScaler(
+    inputCol="features",
+    outputCol="scaled_features",
+    withMean=True,
+    withStd=True
+)
+
+scaler_model = scaler.fit(train)
+train = scaler_model.transform(train)
+test = scaler_model.transform(test)
+
+# Gaussian Naive Bayes
+nb = NaiveBayes(
+    featuresCol="scaled_features",
+    labelCol="label",
+    modelType="gaussian"
+)
+
+# Train model
+model = nb.fit(train)
+
+# Make predictions
+predictions = model.transform(test)
+
+# Display predictions
+predictions.select(
+    "label", "prediction", "probability"
+).show(10, truncate=False)
+
+# Evaluate model
+evaluator = MulticlassClassificationEvaluator(
+    labelCol="label",
+    predictionCol="prediction",
+    metricName="accuracy"
+)
+
+accuracy = evaluator.evaluate(predictions)
+
+print("Accuracy:", accuracy)
+print("Accuracy Percentage:", accuracy * 100)
