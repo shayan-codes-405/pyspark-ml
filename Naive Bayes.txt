@@ -81,3 +81,18 @@ accuracy = evaluator.evaluate(predictions)
 
 print("Accuracy:", accuracy)
 print("Accuracy Percentage:", accuracy * 100)
+
+evaluator.setMetricName("f1")
+f1 = evaluator.evaluate(predictions)
+
+print("F1 Score:", f1)
+
+evaluator.setMetricName("weightedRecall")
+recall = evaluator.evaluate(predictions)
+
+print("Recall:", recall)
+
+evaluator.setMetricName("weightedPrecision")
+precision = evaluator.evaluate(predictions)
+
+print("Precision:", precision)
