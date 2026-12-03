@@ -1,0 +1,14 @@
+--- This is the command to temporary configure the required python and java version in any editor and also this will help to run the file---
+
+$env:JAVA_HOME = "C:\Program Files\Java\jdk1.8.0_501"
+$env:SPARK_HOME = "C:\Spark"
+$env:Path = "$env:JAVA_HOME\bin;$env:SPARK_HOME\bin;$env:Path"
+$env:PYSPARK_PYTHON = (py -3.10 -c "import sys; print(sys.executable)")
+$env:PYSPARK_DRIVER_PYTHON = $env:PYSPARK_PYTHON
+java -version
+py -3.10 --version
+echo $env:JAVA_HOME
+echo $env:SPARK_HOME
+echo $env:PYSPARK_PYTHON
+spark-submit .\NaiveeLogiRegSocialAds.py
+
